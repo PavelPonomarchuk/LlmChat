@@ -1,11 +1,14 @@
 package ru.ponomarchuk.llmchat.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
 import ru.ponomarchuk.llmchat.dto.*;
 import ru.ponomarchuk.llmchat.entity.Chat;
 import ru.ponomarchuk.llmchat.entity.Message;
 import ru.ponomarchuk.llmchat.exception.ForbiddenException;
+import ru.ponomarchuk.llmchat.exception.LlmException;
 import ru.ponomarchuk.llmchat.repository.ChatRepository;
 import ru.ponomarchuk.llmchat.repository.MessageRepository;
 
@@ -13,6 +16,8 @@ import java.util.List;
 
 @Service
 public class ChatService {
+
+    private static final Logger log = LoggerFactory.getLogger(ChatService.class);
 
     private final ChatRepository chatRepository;
     private final MessageRepository messageRepository;
@@ -113,7 +118,8 @@ public class ChatService {
                     .call()
                     .content();
         } catch (Exception e) {
-            return "Ошибка при получении ответа от LLM: " + e.getMessage();
+            log.error("LLM call failed", e);
+            throw new LlmException("Ошибка при получении ответа от LLM", e);
         }
     }
 }

@@ -5,6 +5,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import ru.ponomarchuk.llmchat.dto.*;
 import ru.ponomarchuk.llmchat.exception.ForbiddenException;
+import ru.ponomarchuk.llmchat.exception.LlmException;
 import ru.ponomarchuk.llmchat.service.ChatService;
 
 @RestController
@@ -46,8 +47,12 @@ public class ChatController {
     public ResponseEntity<MessageResponse> createChat(@RequestBody ChatNewRequest request,
                                                       Authentication authentication) {
         Long userId = (Long) authentication.getPrincipal();
-        MessageResponse response = chatService.createChat(userId, request.getMessage());
-        return ResponseEntity.ok(response);
+        try {
+            MessageResponse response = chatService.createChat(userId, request.getMessage());
+            return ResponseEntity.ok(response);
+        } catch (LlmException e) {
+            return ResponseEntity.status(502).build();
+        }
     }
 
     @PostMapping("/chat/send")
@@ -57,6 +62,8 @@ public class ChatController {
         try {
             MessageResponse response = chatService.sendMessage(request.getChatId(), userId, request.getMessage());
             return ResponseEntity.ok(response);
+        } catch (LlmException e) {
+            return ResponseEntity.status(502).build();
         } catch (ForbiddenException e) {
             return ResponseEntity.status(403).build();
         } catch (RuntimeException e) {

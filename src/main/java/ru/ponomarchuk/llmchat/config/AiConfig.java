@@ -7,6 +7,10 @@ import org.springframework.ai.ollama.api.OllamaChatOptions;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.client.ReactorClientHttpRequestFactory;
+import org.springframework.web.client.RestClient;
+
+import java.time.Duration;
 
 @Configuration
 public class AiConfig {
@@ -17,10 +21,24 @@ public class AiConfig {
     @Value("${spring.ai.ollama.chat.model:qwen3b}")
     private String modelName;
 
+    @Value("${app.ollama.read-timeout:10m}")
+    private Duration readTimeout;
+
+    @Value("${app.ollama.connect-timeout:10s}")
+    private Duration connectTimeout;
+
     @Bean
     public ChatClient chatClient() {
+        ReactorClientHttpRequestFactory requestFactory = new ReactorClientHttpRequestFactory();
+        requestFactory.setConnectTimeout(connectTimeout);
+        requestFactory.setReadTimeout(readTimeout);
+
+        RestClient.Builder restClientBuilder = RestClient.builder()
+                .requestFactory(requestFactory);
+
         OllamaApi ollamaApi = OllamaApi.builder()
                 .baseUrl(ollamaBaseUrl)
+                .restClientBuilder(restClientBuilder)
                 .build();
 
         OllamaChatOptions options = OllamaChatOptions.builder()
