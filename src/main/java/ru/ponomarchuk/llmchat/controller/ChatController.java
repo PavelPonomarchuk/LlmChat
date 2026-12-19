@@ -22,7 +22,7 @@ public class ChatController {
     public ResponseEntity<ChatsResponse> getChats(@PathVariable("user_id") Long userId,
                                                   Authentication authentication) {
         Long authUserId = (Long) authentication.getPrincipal();
-        if (!authUserId.equals(userId)) {
+        if (!userId.equals(authUserId)) {
             return ResponseEntity.status(403).build();
         }
         ChatsResponse response = new ChatsResponse(chatService.getChats(userId));
